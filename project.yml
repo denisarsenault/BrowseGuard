@@ -432,6 +432,7 @@ targets:
     templates: [EngineSources]
     sources:
       - path: Shared/Updates
+      - path: Shared/Builder
       - path: Tests
       - path: Shared/Resources/Blocklists
         type: folder
@@ -441,6 +442,43 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.mybrightzone.BrowseGuardTests
         GENERATE_INFOPLIST_FILE: YES
 
+  # The same test sources, built for iOS. Runs under the iOS scheme, so the
+  # engine, the logging and the feed rules are checked on the platform that ships
+  # the iOS app as well as on the Mac.
+  BrowseGuardTests-iOS:
+    type: bundle.unit-test
+    platform: iOS
+    templates: [EngineSources]
+    sources:
+      - path: Shared/Updates
+      - path: Shared/Builder
+      - path: Tests
+      - path: Shared/Resources/Blocklists
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mybrightzone.BrowseGuardTests.iOS
+        GENERATE_INFOPLIST_FILE: YES
+
+  # Builds the blocklist feeds from their upstream sources. A command-line tool,
+  # not an app: it fetches each feed, applies the same gates the Python builder
+  # does, and writes dist/ and, optionally, the bundled baseline. It shares the
+  # hostname rules with the engine, so the two cannot disagree about a host.
+  #
+  #     Products/Debug/BlocklistBuilder --base-url <url> [--check-only] [--update-bundled]
+  BlocklistBuilder:
+    type: tool
+    platform: macOS
+    templates: [EngineSources]
+    sources:
+      - path: Shared/Builder
+      - path: Tools/BlocklistBuilder
+    settings:
+      base:
+        PRODUCT_NAME: BlocklistBuilder
+        PRODUCT_BUNDLE_IDENTIFIER: com.mybrightzone.BlocklistBuilder
+
 schemes:
 
   # The StoreKit configuration lets Run purchase and lapse subscriptions locally,
@@ -449,12 +487,19 @@ schemes:
     build:
       targets:
         BrowseGuard-iOS: all
-        BrowseGuardTests: [test]
+        BrowseGuardTests-iOS: [test]
     test:
-      targets: [BrowseGuardTests]
+      targets: [BrowseGuardTests-iOS]
     run:
       config: Debug
       storeKitConfiguration: StoreKit/BrowseGuard.storekit
+
+  BlocklistBuilder:
+    build:
+      targets:
+        BlocklistBuilder: all
+    run:
+      config: Debug
 
   BrowseGuard-macOS:
     build:

@@ -69,9 +69,7 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
 
             // Log here rather than trusting the JS side to report back: a page
             // that navigates away immediately would otherwise never be recorded.
-            if verdict.isBlocking, engine.settings.logsActivity, let event = BlockEvent(verdict: verdict) {
-                EventLogStore.append(event)
-            }
+            ActivityRecorder.record(verdict, settings: engine.settings)
 
             return [
                 "ok": true,
@@ -89,19 +87,12 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             ]
 
         case .report:
-            guard SharedStore.settings().logsActivity,
-                  let host = message["host"] as? String,
-                  let categoryRaw = message["category"] as? String,
-                  let category = ThreatCategory(rawValue: categoryRaw)
-            else { return ["ok": true] }
-
-            EventLogStore.append(BlockEvent(
-                host: host,
-                category: category,
-                decision: .block,
-                severity: category.severity,
-                source: message["source"] as? String
-            ))
+            ActivityRecorder.recordReport(
+                host: message["host"] as? String ?? "",
+                categoryRaw: message["category"] as? String ?? "",
+                source: message["source"] as? String,
+                settings: SharedStore.settings()
+            )
             return ["ok": true]
 
         case .block:
