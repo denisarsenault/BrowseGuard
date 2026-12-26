@@ -30,9 +30,21 @@ struct HeuristicVectorTests {
         "xn--80ak6aa92e.com", "xn--nxasmm1c.com",
     ]
 
-    static let vectorsURL = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent()
-        .appendingPathComponent("heuristic-vectors.json")
+    /// The copy bundled into the test target. A phone cannot read the Mac's
+    /// source tree, so device runs must use this one.
+    private final class BundleAnchor {}
+
+    /// Bundled copy first (works on device), then the source file (macOS and
+    /// simulator runs read it straight from the checkout).
+    static var vectorsURL: URL {
+        if let bundled = Bundle(for: BundleAnchor.self)
+            .url(forResource: "heuristic-vectors", withExtension: "json") {
+            return bundled
+        }
+        return URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .appendingPathComponent("heuristic-vectors.json")
+    }
 
     @Test("Swift still matches the shared vectors")
     func matchesVectors() throws {

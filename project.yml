@@ -456,10 +456,16 @@ targets:
       - path: Shared/Resources/Blocklists
         type: folder
         buildPhase: resources
+    # Device destinations only run unit tests inside a host app, so the tests
+    # are hosted by the iOS app. Simulator runs use the same host.
+    dependencies:
+      - target: BrowseGuard-iOS
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.mybrightzone.BrowseGuardTests.iOS
         GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/BrowseGuard.app/BrowseGuard"
+        BUNDLE_LOADER: "$(TEST_HOST)"
 
   # Builds the blocklist feeds from their upstream sources. A command-line tool,
   # not an app: it fetches each feed, applies the same gates the Python builder
