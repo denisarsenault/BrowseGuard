@@ -447,18 +447,21 @@ generates it from upstream sources and also emits the hosted update feed.
 
 | Feed | Source | Licence | Entries | Freshness |
 | --- | --- | --- | --- | --- |
-| malware | [urlhaus-filter](https://gitlab.com/malware-filter/urlhaus-filter) (abuse.ch) | MIT | ~1.9k | every 12h |
-| scam | [phishing-filter](https://gitlab.com/malware-filter/phishing-filter) (OpenPhish, IPThreat, PhishTank) | MIT | ~40k | every 12h |
-| cryptojacking | [adblock-nocoin-list](https://github.com/hoshsadiq/adblock-nocoin-list) | MIT | ~300 | **snapshot** |
-| pup | [pup-filter](https://gitlab.com/malware-filter/pup-filter) | MIT | ~190 | **snapshot** |
-| advertising, tracking, clickbait | hand-curated baseline | — | ~110 | manual |
+| malware | [urlhaus-filter](https://gitlab.com/malware-filter/urlhaus-filter) (abuse.ch URLhaus) | **Not cleared** for commercial use: needs a paid Spamhaus subscription | ~1.9k | every 12h |
+| scam | [phishing-filter](https://gitlab.com/malware-filter/phishing-filter) (OpenPhish, IPThreat, PhishTank) | **Not cleared**: OpenPhish prohibits commercial use; PhishTank is CC BY-SA 2.5 | ~16k | every 12h |
+| cryptojacking | [adblock-nocoin-list](https://github.com/hoshsadiq/adblock-nocoin-list) | MIT, needs its copyright notice shipped | ~300 | **snapshot** |
+| pup | [pup-filter](https://gitlab.com/malware-filter/pup-filter) (malware-discoverer) | Upstream licence not yet verified | ~190 | **snapshot** |
+| advertising, tracking, clickbait | hand-curated baseline | Ours, hand-written | ~110 | manual |
 
-Every source is permissively licensed and safe to redistribute in a paid App
-Store app. Two deliberate exclusions: **DuckDuckGo Tracker Radar** is
-CC BY-NC-SA (non-commercial — needs a licence from DDG), and **Google Safe
-Browsing's** free tier is non-commercial only; its commercial equivalent is the
-paid Web Risk API. Safari already ships Google's fraudulent-site warnings, so
-Web Risk buys you less than its price suggests.
+Full per-source terms and the decisions still open are in
+[`docs/BLOCKLIST-SOURCES.md`](docs/BLOCKLIST-SOURCES.md). Do not ship a paid
+release until the `malware` and `scam` items there are resolved.
+
+Two deliberate exclusions: **DuckDuckGo Tracker Radar** is CC BY-NC-SA
+(non-commercial — needs a licence from DDG), and **Google Safe Browsing's**
+free tier is non-commercial only; its commercial equivalent is the paid Web
+Risk API. Safari already ships Google's fraudulent-site warnings, so Web Risk
+buys you less than its price suggests.
 
 ### The two snapshots
 
